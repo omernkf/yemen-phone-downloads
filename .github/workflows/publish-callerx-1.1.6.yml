@@ -1,0 +1,52 @@
+name: Publish verified CallerX 1.1.6
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-callerx-1.1.6.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: callerx-public-1.1.6
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify the official signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --user-agent 'Mozilla/5.0' 'https://www.mediafire.com/file/cc7kn5k9eq5ys55/CallerX-1.1.6.apk/file' -o mediafire.html
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from urllib.parse import urlparse
+          class Parser(HTMLParser):
+              link = None
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == 'a' and attrs.get('id') == 'downloadButton':
+                      self.link = attrs.get('href')
+          p = Parser()
+          p.feed(open('mediafire.html', encoding='utf-8').read())
+          assert p.link, 'Download button not found'
+          u = urlparse(p.link)
+          assert u.scheme == 'https' and u.hostname and u.hostname.endswith('.mediafire.com'), 'Unexpected download host'
+          open('download-url.txt', 'w').write(p.link)
+          PY
+          curl --fail --location --retry 3 --proto '=https' "$(cat download-url.txt)" -o callerx-v1.1.6-signed.apk
+          test "$(stat -c%s callerx-v1.1.6-signed.apk)" = 5788842
+          echo 'c7cf96dc332536d68be5cead8b67ae701e977092c302bb84b880d81f90eb2bcf  callerx-v1.1.6-signed.apk' > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - name: Publish verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v1.1.6 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite.'
+            exit 1
+          fi
+          gh release create v1.1.6 callerx-v1.1.6-signed.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'CallerX v1.1.6 — Official signed Android APK' --notes 'CallerX, formerly Yemen Phone AI. Official signed Android APK, verified against the original release SHA-256. Privacy and downloads: https://omdesign.pages.dev/callerx-download.html' --latest
+          gh release view v1.1.6 --repo "$GITHUB_REPOSITORY" --json url,assets,isDraft
