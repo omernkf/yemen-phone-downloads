@@ -1,4 +1,6 @@
-# 🇾🇪 يمن فون AI | Yemen Phone AI
+# CallerX
+
+الاسم الجديد لتطبيق Yemen Phone AI (يمن فون AI).
 
 ### باحث الأرقام اليمنية بالذكاء الاصطناعي
 
@@ -15,9 +17,15 @@
 
 ## 📥 تنزيل التطبيق
 
-**الإصدار الرسمي: v1.0.0**
+**الإصدار الرسمي: v1.1.6**
 
-[اضغط هنا لعرض أحدث إصدار وتنزيل APK](https://github.com/omernkf/yemen-phone-downloads/releases/latest)
+[تنزيل APK من GitHub](https://github.com/omernkf/yemen-phone-downloads/releases/download/v1.1.6/callerx-v1.1.6-signed.apk)
+
+[تنزيل APK من MediaFire](https://www.mediafire.com/file/cc7kn5k9eq5ys55/CallerX-1.1.6.apk/file)
+
+[صفحة الإصدار الرسمي](https://github.com/omernkf/yemen-phone-downloads/releases/tag/v1.1.6)
+
+[صفحة التنزيل على OMER DESIGN](https://omdesign.pages.dev/callerx-download.html)
 
 التحميل مجاني. التطبيق مخصص لأجهزة Android.
 
